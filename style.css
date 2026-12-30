@@ -31,7 +31,9 @@ main{padding:0 var(--pad) 8px;display:flex;flex-direction:column;gap:12px}
 .fold{display:flex;align-items:center;gap:10px;width:100%;padding:0;text-align:right}
 .name{flex:1;font-size:17px;font-weight:600;color:#2A2419}
 .pct{font-size:14.5px;font-weight:600;color:var(--gold-d);background:var(--gold-bg);
-  border-radius:999px;padding:4px 11px;min-width:50px;text-align:center;font-variant-numeric:tabular-nums}
+  border-radius:999px;padding:4px 11px;min-width:50px;text-align:center;font-variant-numeric:tabular-nums;
+  direction:ltr;unicode-bidi:isolate}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 .chev{width:7px;height:7px;border-right:1.7px solid #C6B28A;border-bottom:1.7px solid #C6B28A;
   transform:rotate(45deg);margin-bottom:5px;transition:transform .18s}
 .fold[aria-expanded="false"] .chev{transform:rotate(-135deg);margin-bottom:0}

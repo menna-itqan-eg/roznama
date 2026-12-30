@@ -207,9 +207,18 @@
         cell.appendChild(wd);
         week.appendChild(cell);
       });
-      card.querySelector('.avg').textContent = seen
-        ? 'متوسط آخر ٧ أيام · ' + ar(Math.round(sum / seen)) + '٪'
-        : 'لسه مفيش أيام مسجلة';
+      var avgEl = card.querySelector('.avg');
+      avgEl.textContent = '';
+      if (seen) {
+        avgEl.appendChild(document.createTextNode('متوسط آخر ٧ أيام · '));
+        var numEl = document.createElement('bdi');
+        numEl.className = 'num';
+        numEl.setAttribute('dir', 'ltr');
+        numEl.textContent = ar(Math.round(sum / seen)) + '٪';
+        avgEl.appendChild(numEl);
+      } else {
+        avgEl.textContent = 'لسه مفيش أيام مسجلة';
+      }
     });
   }
 
