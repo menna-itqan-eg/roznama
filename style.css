@@ -87,6 +87,17 @@ main{padding:0 var(--pad) 8px;display:flex;flex-direction:column;gap:12px}
 @font-face{font-family:'El Messiri';font-style:normal;font-weight:400 700;font-display:swap;
   src:url('el-messiri-lat.woff2') format('woff2');
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+/* vision board */
+.board{margin:22px 2px 10px}
+.board-h{font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--muted);text-align:center;margin:0 0 10px;direction:ltr;unicode-bidi:isolate}
+.board-btn{display:block;width:100%;padding:0;border:0;background:none;border-radius:16px;overflow:hidden;line-height:0;box-shadow:0 6px 18px rgba(126,96,36,.14);cursor:zoom-in}
+.board-btn:active{opacity:.92}
+.board-btn img{display:block;width:100%;height:auto}
+body.lb-open{overflow:hidden}
+.lb{position:fixed;inset:0;z-index:80;background:rgba(28,24,17,.94);overflow:auto;-webkit-overflow-scrolling:touch;display:block;cursor:zoom-out;overscroll-behavior:contain}
+.lb[hidden]{display:none}
+.lb img{display:block;width:1080px;max-width:none;height:auto;margin:0}
+@media (min-width:1120px){.lb img{margin:0 auto}}
 
 /* ===== added pages: money, khatma, lists, trips, courses, more ===== */
 .sub{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.5}

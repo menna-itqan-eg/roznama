@@ -155,6 +155,17 @@
     });
   }
 
+  /* ---------- vision board ---------- */
+  var boardBtn = document.getElementById('boardBtn'), lb = document.getElementById('lb');
+  if (boardBtn && lb) {
+    function closeLb() { lb.hidden = true; document.body.classList.remove('lb-open'); }
+    boardBtn.addEventListener('click', function () {
+      lb.hidden = false; document.body.classList.add('lb-open'); lb.scrollTop = 0;
+    });
+    lb.addEventListener('click', closeLb);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLb(); });
+  }
+
   /* ---------- roll over at midnight, offline cache ---------- */
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && iso(new Date()) !== todayKey) location.reload();
