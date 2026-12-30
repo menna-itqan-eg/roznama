@@ -1,7 +1,7 @@
-var CACHE = 'roznama-v5';
+var CACHE = 'roznama-v7';
 var ASSETS = ['./', './index.html', './progress.html', './khatma.html', './money.html',
-              './lists.html', './trips.html', './courses.html', './more.html',
-              './style.css', './core.js', './app.js', './pages.js', './data.js', './courses-data.js',
+              './lists.html', './trips.html', './courses.html', './english.html', './more.html',
+              './style.css', './core.js', './app.js', './pages.js', './data.js', './courses-data.js', './english-data.js',
               './el-messiri-ar.woff2', './el-messiri-lat.woff2', './digits.woff2'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();

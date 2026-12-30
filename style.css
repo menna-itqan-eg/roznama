@@ -175,3 +175,18 @@ main{padding:0 var(--pad) 8px;display:flex;flex-direction:column;gap:12px}
   font-size:9.5px;color:#8A7C63;display:grid;place-items:center;padding:0;line-height:1}
 .lec button[aria-pressed="true"]{background:linear-gradient(180deg,#CBA963,#AF8C4D);border-color:#AF8C4D;color:#fff}
 .ccard{padding-bottom:12px}
+
+.cactions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:4px 0 8px}
+.cactions .clink,.cactions .cedit,.cactions .cdel{font:inherit;font-size:12px;border:1px solid var(--line);
+  border-radius:9px;padding:5px 10px;background:#fff;color:#5A5145;text-decoration:none;line-height:1.4}
+.cactions .clink{color:var(--gold-d);font-weight:600}
+.cactions .cdel{color:#A8443A}
+
+.eunit{font-size:12.5px;color:#5A5145;margin:2px 0 0;line-height:1.6;direction:ltr;text-align:right}
+.edays{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:9px}
+.edays button{aspect-ratio:1;border:1.3px solid #DCC9A0;background:#fff;border-radius:9px;font:inherit;
+  font-size:10px;color:#6B6154;display:grid;place-items:center;padding:0;line-height:1.15}
+.edays button[aria-pressed="true"]{background:linear-gradient(180deg,#CBA963,#AF8C4D);border-color:#AF8C4D;color:#fff;font-weight:600}
+.edays .rest{aspect-ratio:1;border:1.3px dashed var(--line);background:var(--gold-bg);border-radius:9px;
+  display:grid;place-items:center;font-size:9.5px;color:#9A8B72;padding:0}
+.eweek .pct{font-size:14px}

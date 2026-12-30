@@ -81,6 +81,7 @@
   document.addEventListener('input', function (ev) {
     var el = ev.target;
     if (!el || !el.matches || !el.matches(TSEL)) return;
+    if (el.getAttribute('dir') === 'ltr') return;
     var v = el.value, s = v.replace(/\d/g, function (d) { return AR[+d]; });
     if (s === v) return;
     var p = null;

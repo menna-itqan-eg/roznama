@@ -336,56 +336,183 @@
   if (cEl && window.ROZNAMA_COURSES) {
     var DATA = window.ROZNAMA_COURSES.items, NOTE = window.ROZNAMA_COURSES.note;
     state.courses = state.courses || {};
+    state.mycourses = state.mycourses || [];
     if (NOTE) { $('#cnote').textContent = NOTE; } else { $('#cnote').style.display = 'none'; }
+    var list = $('#clist'), cform = $('#cform');
 
-    function marksOf(i) { state.courses[i] = state.courses[i] || {}; return state.courses[i]; }
-    function doneOf(i) { var m = marksOf(i), n = 0; Object.keys(m).forEach(function (k) { if (m[k]) n++; }); return n; }
-
-    var list = $('#clist'), out = '';
-    DATA.forEach(function (c, ci) {
-      out += '<section class="card ccard" data-c="' + ci + '">' +
-        '<div class="card-top plain"><span class="name">' + c.n + '</span><span class="pct">٠٪</span></div>' +
-        '<div class="bar"><i class="fill" style="width:0%"></i></div>' +
-        '<div class="lec">';
-      for (var k = 0; k < c.c; k++) out += '<button type="button" data-l="' + k + '" aria-pressed="false">' + ar(k + 1) + '</button>';
-      out += '</div></section>';
-    });
-    list.innerHTML = out;
-
+    function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function marksOf(k) { state.courses[k] = state.courses[k] || {}; return state.courses[k]; }
+    function doneOf(k) { var m = marksOf(k), n = 0; Object.keys(m).forEach(function (x) { if (m[x]) n++; }); return n; }
+    function allCourses() {
+      var arr = DATA.map(function (c, i) { return { k: String(i), n: c.n, c: c.c, u: '', mine: false }; });
+      (state.mycourses || []).forEach(function (m) {
+        arr.push({ k: 'u' + m.id, n: m.n, c: m.c, u: m.u || '', mine: true, id: String(m.id) });
+      });
+      return arr;
+    }
     function paintCourses() {
-      var totDone = 0, totAll = 0, full = 0;
-      $$('.ccard', list).forEach(function (card) {
-        var ci = +card.getAttribute('data-c'), c = DATA[ci];
-        var d = doneOf(ci), p = c.c ? Math.round(d / c.c * 100) : 0;
+      var arr = allCourses(), totDone = 0, totAll = 0, full = 0;
+      arr.forEach(function (c) {
+        var card = list.querySelector('.ccard[data-k="' + c.k + '"]');
+        if (!card) return;
+        var d = doneOf(c.k), p = c.c ? Math.round(d / c.c * 100) : 0;
         totDone += d; totAll += c.c; if (c.c && d === c.c) full++;
         card.querySelector('.pct').textContent = pctTxt(p);
         card.querySelector('.fill').style.width = p + '%';
+        var m = marksOf(c.k);
         $$('.lec button', card).forEach(function (b) {
-          var l = b.getAttribute('data-l');
-          b.setAttribute('aria-pressed', marksOf(ci)[l] ? 'true' : 'false');
+          b.setAttribute('aria-pressed', m[b.getAttribute('data-l')] ? 'true' : 'false');
         });
       });
-      $('#cCount').textContent = ar(DATA.length);
+      $('#cCount').textContent = ar(arr.length);
       $('#cDone').textContent = ar(full);
       $('#cPct').textContent = totAll ? pctTxt(totDone / totAll * 100) : '—';
     }
-    list.addEventListener('click', function (ev) {
-      var b = ev.target.closest('.lec button');
-      if (!b) return;
-      var card = b.closest('.ccard'), ci = +card.getAttribute('data-c'), l = b.getAttribute('data-l');
-      var m = marksOf(ci);
-      if (m[l]) delete m[l]; else m[l] = 1;
-      b.setAttribute('aria-pressed', m[l] ? 'true' : 'false');
-      save();
-      var c = DATA[ci], d = doneOf(ci), p = c.c ? Math.round(d / c.c * 100) : 0;
-      card.querySelector('.pct').textContent = pctTxt(p);
-      card.querySelector('.fill').style.width = p + '%';
-      var totDone = 0, totAll = 0, full = 0;
-      DATA.forEach(function (cc, i) { var dd = doneOf(i); totDone += dd; totAll += cc.c; if (cc.c && dd === cc.c) full++; });
-      $('#cDone').textContent = ar(full);
-      $('#cPct').textContent = totAll ? pctTxt(totDone / totAll * 100) : '—';
+    function renderCourses() {
+      var out = '';
+      allCourses().forEach(function (c) {
+        out += '<section class="card ccard" data-k="' + esc(c.k) + '">' +
+          '<div class="card-top plain"><span class="name">' + esc(c.n) + '</span><span class="pct">٠٪</span></div>';
+        if (c.mine) {
+          out += '<div class="cactions">';
+          if (c.u) out += '<a class="clink" href="' + esc(c.u) + '" target="_blank" rel="noopener">فتح الدورة</a>';
+          out += '<button class="cedit" type="button">تعديل</button><button class="cdel" type="button">حذف</button></div>';
+        }
+        out += '<div class="bar"><i class="fill" style="width:0%"></i></div><div class="lec">';
+        for (var k = 0; k < c.c; k++) out += '<button type="button" data-l="' + k + '" aria-pressed="false">' + ar(k + 1) + '</button>';
+        out += '</div></section>';
+      });
+      list.innerHTML = out;
+      paintCourses();
+    }
+
+    /* ---- add / edit form for courses she adds herself ---- */
+    var editing = null;
+    function openForm(k) {
+      if (cform.querySelector('.form') && (editing || null) === (k || null)) { cform.innerHTML = ''; editing = null; return; }
+      editing = k || null;
+      var cur = k ? allCourses().filter(function (c) { return c.k === k; })[0] : null;
+      cform.innerHTML = '<div class="form">' +
+        '<input type="text" data-k2="n" placeholder="اسم الدورة" value="' + esc(cur ? cur.n : '') + '">' +
+        '<input type="text" inputmode="numeric" class="numin" data-k2="c" placeholder="عدد الحلقات" value="' + (cur ? ar(cur.c) : '') + '">' +
+        '<input type="text" dir="ltr" data-k2="u" placeholder="لينك يوتيوب (اختياري)" value="' + esc(cur ? (cur.u || '') : '') + '">' +
+        '<div class="row2"><button class="save" type="button">' + (cur ? 'احفظي' : 'أضيفي') + '</button>' +
+        '<button class="cancel" type="button">إلغاء</button></div>' +
+        '<p class="hint">اكتبي عدد الحلقات رقم، والمربعات هتتولد لوحدها</p></div>';
+      var f = cform.querySelector('input');
+      if (f) f.focus();
+    }
+    var addBtn = $('#cAdd');
+    if (addBtn) addBtn.addEventListener('click', function () { editing = null; openForm(null); });
+    if (cform) cform.addEventListener('click', function (ev) {
+      if (ev.target.closest('.cancel')) { cform.innerHTML = ''; editing = null; return; }
+      if (!ev.target.closest('.save')) return;
+      var nEl = cform.querySelector('[data-k2=n]'), cntEl = cform.querySelector('[data-k2=c]'), uEl = cform.querySelector('[data-k2=u]');
+      var name = nEl.value.trim(), cnt = Math.round(num(cntEl.value)), url = unAr(uEl.value.trim());
+      if (!name) { nEl.focus(); return; }
+      if (!cnt || cnt < 1 || cnt > 300) { cntEl.focus(); return; }
+      if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+      if (editing) {
+        var id = editing.slice(1);
+        state.mycourses.forEach(function (m) {
+          if (String(m.id) !== id) return;
+          m.n = name; m.u = url;
+          if (m.c !== cnt) {
+            m.c = cnt;
+            var mm = state.courses[editing] || {};
+            Object.keys(mm).forEach(function (x) { if (+x >= cnt) delete mm[x]; });
+          }
+        });
+      } else {
+        state.mycourses.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), n: name, c: cnt, u: url });
+      }
+      save(); cform.innerHTML = ''; editing = null; renderCourses();
     });
-    paintCourses();
+
+    list.addEventListener('click', function (ev) {
+      var card = ev.target.closest('.ccard');
+      if (!card) return;
+      var k = card.getAttribute('data-k');
+      var b = ev.target.closest('.lec button');
+      if (b) {
+        var m = marksOf(k), l = b.getAttribute('data-l');
+        if (m[l]) delete m[l]; else m[l] = 1;
+        save(); paintCourses(); return;
+      }
+      if (ev.target.closest('.cedit')) { openForm(k); return; }
+      if (ev.target.closest('.cdel')) {
+        var id = k.slice(1);
+        var mine = state.mycourses.filter(function (x) { return String(x.id) === id; })[0];
+        if (!mine) return;
+        if (!window.confirm('تحذفي «' + mine.n + '»؟')) return;
+        state.mycourses = state.mycourses.filter(function (x) { return String(x.id) !== id; });
+        delete state.courses[k];
+        save(); cform.innerHTML = ''; editing = null; renderCourses();
+      }
+    });
+
+    renderCourses();
+  }
+
+
+  /* ================================================================ english */
+  var eEl = $('#english');
+  if (eEl && window.ROZNAMA_ENGLISH) {
+    var E = window.ROZNAMA_ENGLISH;
+    state.english = state.english || {};
+    var WEEKS = E.weeks, PER = E.daysPerWeek || 6, TOTAL = E.daysTotal || 96;
+    var ORDER = [];                                     // sheet column order, friday last (rest)
+    E.days.forEach(function (name, i) {
+      var gi = RZ.GDAYS.indexOf(name);
+      ORDER.push({ i: i, name: name, short: gi >= 0 ? RZ.WSHORT[gi] : name, rest: name === 'الجمعة' });
+    });
+    if (E.note) { $('#eNote').textContent = E.note; } else { $('#eNote').style.display = 'none'; }
+    $('#eEnd').textContent = E.sumLabels.end + ' · ' + dfmt(new Date(E.end + 'T00:00:00'));
+
+    function eMarks(w) { state.english['w' + w] = state.english['w' + w] || {}; return state.english['w' + w]; }
+    function eDone(w) { var m = eMarks(w), n = 0; ORDER.forEach(function (d) { if (!d.rest && m[d.i]) n++; }); return n; }
+
+    var box = $('#eweeks'), out = '';
+    WEEKS.forEach(function (wk, wi) {
+      out += '<section class="card ccard eweek" data-w="' + wi + '">' +
+        '<div class="card-top plain"><span class="name">' + wk.w + '</span><span class="pct">٠٪</span></div>' +
+        '<p class="eunit">' + wk.u + '</p><div class="edays">';
+      ORDER.forEach(function (d) {
+        out += d.rest
+          ? '<span class="rest">راحة</span>'
+          : '<button type="button" data-d="' + d.i + '" aria-pressed="false">' + d.short + '</button>';
+      });
+      out += '</div><div class="bar"><i class="fill" style="width:0%"></i></div></section>';
+    });
+    box.innerHTML = out;
+
+    function paintEnglish() {
+      var tot = 0, left = 0;
+      WEEKS.forEach(function (wk, wi) {
+        var card = box.querySelector('.eweek[data-w="' + wi + '"]');
+        var d = eDone(wi), p = Math.round(d / PER * 100);
+        tot += d; if (d < PER) left++;
+        if (!card) return;
+        card.querySelector('.pct').textContent = pctTxt(p);
+        card.querySelector('.fill').style.width = p + '%';
+        var m = eMarks(wi);
+        $$('.edays button', card).forEach(function (b) {
+          b.setAttribute('aria-pressed', m[b.getAttribute('data-d')] ? 'true' : 'false');
+        });
+      });
+      $('#ePct').textContent = pctTxt(tot / TOTAL * 100);
+      $('#eDone').textContent = ar(tot);
+      $('#eLeft').textContent = ar(left);
+    }
+    box.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.edays button');
+      if (!b) return;
+      var card = b.closest('.eweek'), wi = card.getAttribute('data-w'), d = b.getAttribute('data-d');
+      var m = eMarks(wi);
+      if (m[d]) delete m[d]; else m[d] = 1;
+      save(); paintEnglish();
+    });
+    paintEnglish();
   }
 
   /* ================================================================ more */
@@ -398,13 +525,18 @@
       ? ar(state.trips.length) + ' مسجلة' : 'اسم الرحلة · المكان · التاريخ · صورة';
     var cs = window.ROZNAMA_COURSES;
     if (cs) {
-      var td = 0, ta = 0;
+      var td = 0, ta = 0, cnt = cs.items.length;
       cs.items.forEach(function (cc, i) {
         var m = (state.courses || {})[i] || {};
         Object.keys(m).forEach(function (k) { if (m[k]) td++; });
         ta += cc.c;
       });
-      $('#lsCourses').textContent = ar(cs.items.length) + ' دورة · ' + (ta ? pctTxt(td / ta * 100) : '—');
+      (state.mycourses || []).forEach(function (mc) {
+        var m = (state.courses || {})['u' + mc.id] || {};
+        Object.keys(m).forEach(function (k) { if (m[k]) td++; });
+        ta += mc.c; cnt++;
+      });
+      $('#lsCourses').textContent = ar(cnt) + ' دورة · ' + (ta ? pctTxt(td / ta * 100) : '—');
     }
   }
 })();
