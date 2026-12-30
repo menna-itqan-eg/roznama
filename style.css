@@ -42,7 +42,7 @@ main{padding:0 var(--pad) 8px;display:flex;flex-direction:column;gap:12px}
   border-radius:99px;transition:width .18s}
 .body{overflow:hidden}
 .aspect.is-folded .body,.aspect.is-folded .bar{display:none}
-.sec-name{font-size:12.5px;font-weight:600;color:#A98A4E;letter-spacing:.2px;
+.sec-name{font-size:14px;font-weight:600;color:#8A6B2E;letter-spacing:.2px;
   padding:12px 2px 2px;border-top:1px solid var(--hair);margin-top:6px}
 .sec:first-child .sec-name{border-top:0;margin-top:0;padding-top:6px}
 .rows{list-style:none;margin:0;padding:0}
