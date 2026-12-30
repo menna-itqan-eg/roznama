@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF5EA">
+<meta name="robots" content="noindex, nofollow">
+<title>روزنامة · الفلوس</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23FAF5EA%27/%3E%3Cpath d=%27M8 12h16M8 16h16M8 20h10%27 stroke=%27%23B08D4F%27 stroke-width=%272.4%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="verse">إِنَّ مَعِيَ رَبِّي سَيَهْدِينِ</p>
+<header class="head">
+  <h1>الفلوس</h1>
+  <p class="sub">الدخل والمصروف لكل شهر · الفاضل ونسبة التوفير بيتحسبوا لوحدهم</p>
+  <p class="date" id="date"></p>
+</header>
+<main id="money">
+<section class="card">
+  <div class="sum">
+    <div class="box"><p class="k">إجمالي الدخل</p><p class="v" id="sumIn">٠</p></div>
+    <div class="box"><p class="k">إجمالي المصروف</p><p class="v" id="sumOut">٠</p></div>
+    <div class="box"><p class="k">نسبة التوفير</p><p class="v" id="sumSave">—</p></div>
+  </div>
+</section>
+<section class="card">
+  <div class="ledger" id="ledger"></div>
+</section>
+<section class="card">
+  <h2 class="card-h">بنود المصروف</h2>
+  <div class="chips" id="mchips"></div>
+  <div id="cats"></div>
+  <p class="hint">الفاضل = الدخل − المصروف · نسبة التوفير = الفاضل ÷ الدخل</p>
+</section>
+</main>
+<nav class="tabs" aria-label="التنقل">
+  <a class="tab" href="index.html">النهاردة</a>
+  <a class="tab" href="progress.html">التقدم</a>
+  <a class="tab" href="khatma.html">الختمة</a>
+  <a class="tab is-on" href="money.html" aria-current="page">الفلوس</a>
+  <a class="tab" href="more.html">المزيد</a>
+</nav>
+<script src="core.js"></script>
+<script src="data.js"></script>
+<script src="pages.js"></script>
+</body>
+</html>

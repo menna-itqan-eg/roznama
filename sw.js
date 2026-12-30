@@ -1,6 +1,8 @@
-var CACHE = 'roznama-v3';
-var ASSETS = ['./', './index.html', './progress.html', './style.css', './app.js', './data.js',
-              './el-messiri-ar.woff2', './el-messiri-lat.woff2'];
+var CACHE = 'roznama-v4';
+var ASSETS = ['./', './index.html', './progress.html', './khatma.html', './money.html',
+              './lists.html', './trips.html', './courses.html', './more.html',
+              './style.css', './core.js', './app.js', './pages.js', './data.js', './courses-data.js',
+              './el-messiri-ar.woff2', './el-messiri-lat.woff2', './digits.woff2'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }));
