@@ -1,4 +1,4 @@
-var CACHE = 'roznama-v2';
+var CACHE = 'roznama-v3';
 var ASSETS = ['./', './index.html', './progress.html', './style.css', './app.js', './data.js',
               './el-messiri-ar.woff2', './el-messiri-lat.woff2'];
 self.addEventListener('install', function (e) {
