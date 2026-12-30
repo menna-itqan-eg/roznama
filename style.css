@@ -94,7 +94,7 @@ main{padding:0 var(--pad) 8px;display:flex;flex-direction:column;gap:12px}
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sum .box{background:var(--gold-bg);border:1px solid var(--hair);border-radius:14px;padding:10px 6px;text-align:center}
 .sum .k{font-size:10.5px;color:#8A7C63;margin:0 0 4px;line-height:1.3}
-.sum .v{font-size:16px;font-weight:600;color:var(--gold-d);margin:0;direction:ltr;unicode-bidi:isolate}
+.sum .v{font-size:18px;font-weight:600;color:var(--gold-d);margin:0;direction:ltr;unicode-bidi:isolate}
 .ledger{overflow:hidden}
 .ledger table{width:100%;border-collapse:collapse;table-layout:fixed}
 .ledger th{font-size:10.5px;color:var(--muted);font-weight:600;padding:0 1px 6px;text-align:center}
@@ -132,6 +132,9 @@ main{padding:0 var(--pad) 8px;display:flex;flex-direction:column;gap:12px}
 .fact .k{font-size:13.5px;color:var(--muted)}
 .fact .v{font-size:14px;font-weight:600;color:#2A2419;direction:ltr;unicode-bidi:isolate}
 .dateinput{border:1px solid var(--line);border-radius:9px;padding:7px 9px;font:inherit;font-size:13px;background:#fff;color:#2A2419}
+.datewrap{position:relative;display:inline-block;line-height:1}
+.datewrap .dateinput{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;background:transparent}
+.datewrap .datetxt{display:inline-block;border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;font-size:13.5px;font-weight:600;background:#fff;color:#2A2419;white-space:nowrap}
 .lrow{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--hair)}
 .lrow:first-child{border-top:0}
 .lrow .txt{flex:1;min-width:0}

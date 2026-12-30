@@ -6,7 +6,8 @@
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
   function ce(t, c, txt) { var e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; }
-  function num(v) { var n = parseFloat(String(v == null ? '' : v).replace(/[^\d.\-]/g, '')); return isFinite(n) ? n : 0; }
+  var unAr = RZ.unAr;
+  function num(v) { var n = parseFloat(unAr(v).replace(/[^\d.\-]/g, '')); return isFinite(n) ? n : 0; }
   function money(n) { return ar(Math.round(n || 0)); }
   function pctTxt(n) { return ar(Math.round(n)) + '٪'; }
   function dfmt(d) { return ar(d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' ' + ar(d.getFullYear()); }
@@ -26,8 +27,8 @@
     MONTHS.forEach(function (m) {
       var s = mm(m);
       html += '<tr data-m="' + m + '"><td class="m">' + m + '</td>' +
-        '<td><input type="number" inputmode="numeric" min="0" data-f="i" value="' + (s.i || '') + '" aria-label="دخل ' + m + '"></td>' +
-        '<td><input type="number" inputmode="numeric" min="0" data-f="e" value="' + (s.e || '') + '" aria-label="مصروف ' + m + '"></td>' +
+        '<td><input type="text" inputmode="numeric" class="numin" data-f="i" value="' + (s.i ? ar(Math.round(s.i)) : '') + '" aria-label="دخل ' + m + '"></td>' +
+        '<td><input type="text" inputmode="numeric" class="numin" data-f="e" value="' + (s.e ? ar(Math.round(s.e)) : '') + '" aria-label="مصروف ' + m + '"></td>' +
         '<td class="fa">٠</td><td class="sv">—</td></tr>';
     });
     html += '<tr class="total"><td class="m">المجموع</td><td id="tIn">٠</td><td id="tOut">٠</td><td id="tFa">٠</td><td id="tSv">—</td></tr></tbody></table>';
@@ -77,7 +78,7 @@
       var s = mm(selMonth), out = '';
       CATS.forEach(function (c) {
         out += '<div class="catrow"><span class="cl">' + c + '</span>' +
-          '<input type="number" inputmode="numeric" min="0" data-cat="' + c + '" value="' + (s.c[c] || '') + '" aria-label="' + c + '"></div>';
+          '<input type="text" inputmode="numeric" class="numin" data-cat="' + c + '" value="' + (s.c[c] ? ar(Math.round(s.c[c])) : '') + '" aria-label="' + c + '"></div>';
       });
       out += '<div class="catrow total"><span class="cl">مجموع ' + selMonth + '</span><span class="cv">' + money(catSum()) + '</span></div>';
       catsEl.innerHTML = out;
@@ -129,6 +130,8 @@
       $('#kpct').textContent = pctTxt(p);
       $('#kfill').style.width = p + '%';
       var st = new Date(K.start + 'T00:00:00');
+      var stTxt = $('#kstartTxt');
+      if (stTxt) stTxt.textContent = isNaN(st.getTime()) ? '—' : dfmt(st);
       if (isNaN(st.getTime())) { $('#kexp').textContent = '—'; $('#kdays').textContent = '—'; $('#kdaily').textContent = '—'; return; }
       var exp = new Date(st.getTime() + 29 * 86400000);
       $('#kexp').textContent = dfmt(exp);

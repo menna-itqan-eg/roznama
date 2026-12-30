@@ -2,6 +2,7 @@
   'use strict';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); }
+  function unAr(s) { return String(s == null ? '' : s).replace(/[٠-٩]/g, function (c) { return String(AR.indexOf(c)); }); }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
   function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 
@@ -74,8 +75,22 @@
   if (!state.days[todayKey]) state.days[todayKey] = {};
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function marks() { return state.days[todayKey]; }
+
+  /* ---------- typing: accept latin digits from the keyboard, always show arabic ---------- */
+  var TSEL = 'input[type=text],input[type=tel],input[type=search],input:not([type]),textarea';
+  document.addEventListener('input', function (ev) {
+    var el = ev.target;
+    if (!el || !el.matches || !el.matches(TSEL)) return;
+    var v = el.value, s = v.replace(/\d/g, function (d) { return AR[+d]; });
+    if (s === v) return;
+    var p = null;
+    try { p = el.selectionStart; } catch (e) { p = null; }
+    el.value = s;
+    if (p != null) { try { el.setSelectionRange(p, p); } catch (e) {} }
+  }, true);
+
   window.RZ = {
-    ar: ar, pad: pad, iso: iso, dateText: dateText, hijri: hijri,
+    ar: ar, unAr: unAr, pad: pad, iso: iso, dateText: dateText, hijri: hijri,
     state: state, save: save, marks: marks, today: today, todayKey: todayKey,
     GDAYS: GDAYS, GMONTHS: GMONTHS, WSHORT: WSHORT, HMONTHS: HMONTHS
   };

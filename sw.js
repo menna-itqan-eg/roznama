@@ -1,4 +1,4 @@
-var CACHE = 'roznama-v4';
+var CACHE = 'roznama-v5';
 var ASSETS = ['./', './index.html', './progress.html', './khatma.html', './money.html',
               './lists.html', './trips.html', './courses.html', './more.html',
               './style.css', './core.js', './app.js', './pages.js', './data.js', './courses-data.js',
