@@ -25,6 +25,12 @@
   <h1>النهاردة</h1>
   <p class="date" id="date"></p>
   <p class="legend">دوسة على المربع = خلصت &nbsp;·&nbsp; «ع» = عذر شرعي</p>
+  <div class="daybar">
+    <button type="button" class="dnav" id="dprev" aria-label="اليوم السابق">›</button>
+    <button type="button" class="dchip" id="dchip" aria-haspopup="dialog" aria-expanded="false"><span id="dlabel">اليوم</span></button>
+    <button type="button" class="dnav" id="dnext" aria-label="اليوم التالي">‹</button>
+    <div class="calpop" id="calpop" role="dialog" aria-label="اختاري اليوم" hidden></div>
+  </div>
 </header>
 <main id="main">
 <section class="card aspect" data-a="0">
@@ -286,6 +292,7 @@
 <nav class="tabs" aria-label="التنقل">
   <a class="tab is-on" href="index.html" aria-current="page">النهاردة</a>
   <a class="tab" href="progress.html">التقدم</a>
+  <a class="tab" href="english.html">إنجليزي</a>
   <a class="tab" href="khatma.html">الختمة</a>
   <a class="tab" href="money.html">الفلوس</a>
   <a class="tab" href="more.html">المزيد</a>

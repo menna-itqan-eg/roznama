@@ -5,6 +5,30 @@
   var WSHORT = RZ.WSHORT, GMONTHS = RZ.GMONTHS, GDAYS = RZ.GDAYS;
 
   var el = document.getElementById('date');
+  var dprev = document.getElementById('dprev');
+  var dnext = document.getElementById('dnext');
+  var dchip = document.getElementById('dchip');
+  var dlabel = document.getElementById('dlabel');
+  var calpop = document.getElementById('calpop');
+  var calMonth = null;
+  var viewKey = todayKey;
+  function keyToDate(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function shiftKey(k, n) { var d = keyToDate(k); d.setDate(d.getDate() + n); return iso(d); }
+  function setView(k) {
+    if (!k) k = todayKey;
+    if (k > todayKey) k = todayKey;
+    viewKey = k;
+    if (RZ.setView) RZ.setView(k);
+    if (el) el.textContent = dateText(keyToDate(k));
+    if (dlabel) {
+      var dd = keyToDate(k), short = WSHORT[dd.getDay()] + ' ' + ar(dd.getDate()) + ' ' + GMONTHS[dd.getMonth()];
+      dlabel.textContent = k === todayKey ? 'اليوم' : (k === shiftKey(todayKey, -1) ? 'أمس' : short);
+    }
+    if (!calpop || calpop.hidden) { /* closed: nothing to redraw */ }
+    else { calMonth = keyToDate(k); calMonth.setDate(1); renderCal(); }
+    if (dnext) dnext.disabled = (k >= todayKey);
+    applyMarks();
+  }
   if (el) el.textContent = dateText(today);
 
   /* ---------- today page ---------- */
@@ -84,14 +108,68 @@
     var reset = document.getElementById('reset');
     if (reset) reset.addEventListener('click', function () {
       if (!Object.keys(marks()).length) return;
-      if (window.confirm('تصفير علامات النهاردة كلها؟')) {
-        state.days[todayKey] = {};
+      var q = viewKey === todayKey ? 'تصفير علامات النهاردة كلها؟' : 'تصفير علامات اليوم ده كله؟';
+      if (window.confirm(q)) {
+        state.days[viewKey] = {};
         save();
         applyMarks();
       }
     });
 
-    applyMarks();
+    if (dprev) dprev.addEventListener('click', function () { setView(shiftKey(viewKey, -1)); });
+    if (dnext) dnext.addEventListener('click', function () { setView(shiftKey(viewKey, 1)); });
+
+    /* ---------- small calendar ---------- */
+    function renderCal() {
+      var base = calMonth || keyToDate(viewKey);
+      var y = base.getFullYear(), m = base.getMonth();
+      var startDow = (new Date(y, m, 1).getDay() + 1) % 7;      /* week starts Saturday */
+      var dim = new Date(y, m + 1, 0).getDate();
+      var h = '<div class="cal-head"><button type="button" class="cal-nav" data-cal="prev" aria-label="الشهر السابق">›</button>' +
+              '<span class="cal-title">' + GMONTHS[m] + ' ' + ar(y) + '</span>' +
+              '<button type="button" class="cal-nav" data-cal="next" aria-label="الشهر التالي">‹</button></div>' +
+              '<div class="cal-grid cal-dow">' + ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'].map(function (d) { return '<span>' + d + '</span>'; }).join('') + '</div>' +
+              '<div class="cal-grid">';
+      for (var i = 0; i < startDow; i++) h += '<span></span>';
+      for (var d = 1; d <= dim; d++) {
+        var k = iso(new Date(y, m, d));
+        var cls = 'cal-day' + (k === viewKey ? ' is-sel' : '') + (k === todayKey ? ' is-today' : '');
+        var has = state.days[k] && Object.keys(state.days[k]).length;
+        h += '<button type="button" class="' + cls + '" data-day="' + k + '"' + (k > todayKey ? ' disabled' : '') + '>' + ar(d) + (has ? '<i class="cal-dot"></i>' : '') + '</button>';
+      }
+      h += '</div>';
+      calpop.innerHTML = h;
+    }
+    function openCal() {
+      calMonth = keyToDate(viewKey); calMonth.setDate(1);
+      renderCal(); calpop.hidden = false;
+      if (dchip) dchip.setAttribute('aria-expanded', 'true');
+    }
+    function closeCal() {
+      calpop.hidden = true;
+      if (dchip) dchip.setAttribute('aria-expanded', 'false');
+    }
+    if (dchip) dchip.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (calpop.hidden) openCal(); else closeCal();
+    });
+    if (calpop) {
+      calpop.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var nav = ev.target.closest('[data-cal]'), day = ev.target.closest('[data-day]');
+        if (nav) {
+          calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + (nav.getAttribute('data-cal') === 'next' ? 1 : -1), 1);
+          renderCal();
+        } else if (day) {
+          setView(day.getAttribute('data-day'));
+          closeCal();
+        }
+      });
+      document.addEventListener('click', function () { if (!calpop.hidden) closeCal(); });
+      document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !calpop.hidden) closeCal(); });
+    }
+
+    setView(todayKey);
   }
 
   /* ---------- progress page ---------- */

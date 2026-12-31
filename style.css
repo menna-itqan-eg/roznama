@@ -201,3 +201,23 @@ body.lb-open{overflow:hidden}
 .edays .rest{aspect-ratio:1;border:1.3px dashed var(--line);background:var(--gold-bg);border-radius:9px;
   display:grid;place-items:center;font-size:9.5px;color:#9A8B72;padding:0}
 .eweek .pct{font-size:15px}
+
+/* day navigation on the today page */
+.daybar{position:relative;display:flex;align-items:center;justify-content:center;gap:2px;margin-top:10px}
+.dnav{background:none;border:1px solid transparent;border-radius:999px;color:var(--gold);font:inherit;font-size:15px;line-height:1;width:28px;height:28px;padding:0;cursor:pointer}
+.dnav:disabled{opacity:.22;cursor:default}
+.dchip{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font:inherit;font-size:12px;font-weight:500;background:var(--card);color:var(--gold-d);white-space:nowrap;cursor:pointer}
+.dchip[aria-expanded="true"]{border-color:var(--gold)}
+.calpop{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:262px;padding:10px 10px 8px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);z-index:30}
+.calpop[hidden]{display:none}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.cal-title{font-size:12.5px;font-weight:600;color:var(--gold-d)}
+.cal-nav{background:none;border:0;color:var(--gold);font:inherit;font-size:15px;line-height:1;width:26px;height:26px;padding:0;cursor:pointer}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+.cal-dow span{font-size:10px;color:var(--muted);text-align:center;padding:2px 0}
+.cal-day{background:none;border:0;font:inherit;font-size:12.5px;padding:5px 0;border-radius:8px;color:var(--ink);cursor:pointer;text-align:center}
+.cal-day:disabled{opacity:.28;cursor:default}
+.cal-day.is-today{color:var(--gold-d);font-weight:600}
+.cal-day.is-sel{background:var(--gold);color:#FFFDF7}
+.cal-dot{display:block;width:4px;height:4px;border-radius:50%;background:var(--gold);margin:1px auto -1px}
+.cal-day.is-sel .cal-dot{background:#FFFDF7}

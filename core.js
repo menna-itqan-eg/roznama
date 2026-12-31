@@ -73,8 +73,11 @@
   var today = new Date();
   var todayKey = iso(today);
   if (!state.days[todayKey]) state.days[todayKey] = {};
+  var viewKey = todayKey;
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
-  function marks() { return state.days[todayKey]; }
+  function marks() { if (!state.days[viewKey]) state.days[viewKey] = {}; return state.days[viewKey]; }
+  function setView(k) { viewKey = k; if (!state.days[k]) state.days[k] = {}; }
+  function getView() { return viewKey; }
 
   /* ---------- typing: accept latin digits from the keyboard, always show arabic ---------- */
   var TSEL = 'input[type=text],input[type=tel],input[type=search],input:not([type]),textarea';
@@ -92,7 +95,7 @@
 
   window.RZ = {
     ar: ar, unAr: unAr, pad: pad, iso: iso, dateText: dateText, hijri: hijri,
-    state: state, save: save, marks: marks, today: today, todayKey: todayKey,
+    state: state, save: save, marks: marks, today: today, todayKey: todayKey, setView: setView, getView: getView,
     GDAYS: GDAYS, GMONTHS: GMONTHS, WSHORT: WSHORT, HMONTHS: HMONTHS
   };
 })();
