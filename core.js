@@ -67,6 +67,7 @@
     if (!s || typeof s !== 'object') s = {};
     s.days = s.days || {}; s.money = s.money || {}; s.khatma = s.khatma || {};
     s.lists = s.lists || {}; s.trips = s.trips || []; s.courses = s.courses || {};
+    s.custom = s.custom || {}; s.hidden = s.hidden || {};
     return s;
   }
   var state = load();
@@ -93,9 +94,19 @@
     if (p != null) { try { el.setSelectionRange(p, p); } catch (e) {} }
   }, true);
 
+  /* ---------- بنودها: بنود تضيفها أو تشيلها بنفسها ---------- */
+  function customOf(a) {
+    var k = String(a);
+    if (!state.custom[k]) state.custom[k] = [];
+    return state.custom[k];
+  }
+  function isHidden(k) { return !!state.hidden[k]; }
+  function newKey() { return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+
   window.RZ = {
     ar: ar, unAr: unAr, pad: pad, iso: iso, dateText: dateText, hijri: hijri,
     state: state, save: save, marks: marks, today: today, todayKey: todayKey, setView: setView, getView: getView,
+    customOf: customOf, isHidden: isHidden, newKey: newKey,
     GDAYS: GDAYS, GMONTHS: GMONTHS, WSHORT: WSHORT, HMONTHS: HMONTHS
   };
 })();
