@@ -90,6 +90,160 @@
       paint(block);
     });
 
+    /* ---------- بنودها: تشيل أي بند أو تضيف بند جديد ---------- */
+    function mkRow(k, t) {
+      var li = document.createElement('li');
+      li.className = 'row';
+      li.setAttribute('data-h', k);
+      var lbl = document.createElement('span');
+      lbl.className = 'lbl'; lbl.textContent = t;
+      var exc = document.createElement('button');
+      exc.type = 'button'; exc.className = 'exc'; exc.setAttribute('aria-pressed', 'false');
+      exc.setAttribute('aria-label', 'عذر شرعي'); exc.textContent = 'ع';
+      var cb = document.createElement('button');
+      cb.type = 'button'; cb.className = 'cb'; cb.setAttribute('aria-pressed', 'false'); cb.setAttribute('aria-label', 'تم');
+      cb.appendChild(document.createElement('i'));
+      li.appendChild(lbl); li.appendChild(exc); li.appendChild(cb);
+      return li;
+    }
+    function addDel(row) {
+      if (row.querySelector('.rowdel')) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'rowdel';
+      b.setAttribute('aria-label', 'حذف البند'); b.textContent = '✕';
+      row.insertBefore(b, row.firstChild);
+    }
+    function paintRow(row, v) {
+      row.classList.toggle('is-done', v === 'd');
+      row.classList.toggle('is-excused', v === 'e');
+      var cb = row.querySelector('.cb'), ex = row.querySelector('.exc');
+      if (cb) cb.setAttribute('aria-pressed', v === 'd' ? 'true' : 'false');
+      if (ex) ex.setAttribute('aria-pressed', v === 'e' ? 'true' : 'false');
+    }
+    function builtinList(a) {
+      var out = [], d = window.ROZNAMA && window.ROZNAMA.aspects[+a];
+      if (d) d.sections.forEach(function (s) { s.habits.forEach(function (h) { out.push({ k: h.k, t: h.t }); }); });
+      return out;
+    }
+
+    aspects.forEach(function (block) {
+      var a = block.getAttribute('data-a');
+      var body = block.querySelector('.body');
+      var m = marks();
+
+      [].slice.call(block.querySelectorAll('.row')).forEach(function (row) {
+        if (RZ.isHidden(row.getAttribute('data-h'))) { row.remove(); return; }
+        addDel(row);
+      });
+
+      var sec = document.createElement('div');
+      sec.className = 'sec sec-own';
+      var ul = document.createElement('ul');
+      ul.className = 'rows';
+      sec.appendChild(ul);
+      body.appendChild(sec);
+      RZ.customOf(a).forEach(function (it) {
+        var r = mkRow(it.k, it.t);
+        addDel(r);
+        paintRow(r, m[it.k]);
+        ul.appendChild(r);
+      });
+
+      var foot = document.createElement('div');
+      foot.className = 'own-foot';
+      var addBtn = document.createElement('button');
+      addBtn.type = 'button'; addBtn.className = 'additem'; addBtn.textContent = '+ بند';
+      foot.appendChild(addBtn);
+      var res = document.createElement('button');
+      res.type = 'button'; res.className = 'restore'; res.hidden = true;
+      foot.appendChild(res);
+      body.appendChild(foot);
+
+      function refreshRestore() {
+        var n = builtinList(a).filter(function (h) { return RZ.isHidden(h.k); }).length;
+        res.hidden = !n;
+        res.textContent = 'رجّع المحذوف (' + ar(n) + ')';
+      }
+      refreshRestore();
+
+      addBtn.addEventListener('click', function () {
+        var open = body.querySelector('.own-form');
+        if (open) { open.remove(); return; }
+        var f = document.createElement('div');
+        f.className = 'form own-form';
+        var inp = document.createElement('input');
+        inp.type = 'text'; inp.placeholder = 'اسم البند الجديد';
+        var row2 = document.createElement('div');
+        row2.className = 'row2';
+        var ok = document.createElement('button'); ok.type = 'button'; ok.className = 'save'; ok.textContent = 'أضيفي';
+        var no = document.createElement('button'); no.type = 'button'; no.className = 'cancel'; no.textContent = 'إلغاء';
+        row2.appendChild(ok); row2.appendChild(no);
+        f.appendChild(inp); f.appendChild(row2);
+        body.insertBefore(f, foot);
+        inp.focus();
+        no.addEventListener('click', function () { f.remove(); });
+        function commit() {
+          var name = inp.value.trim();
+          if (!name) { inp.focus(); return; }
+          var it = { k: RZ.newKey(), t: name };
+          RZ.customOf(a).push(it);
+          save();
+          var r = mkRow(it.k, it.t);
+          addDel(r);
+          ul.appendChild(r);
+          f.remove();
+          paint(block);
+        }
+        ok.addEventListener('click', commit);
+        inp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') { ev.preventDefault(); commit(); }
+        });
+      });
+
+      res.addEventListener('click', function () {
+        var list = builtinList(a);
+        list.forEach(function (h, idx) {
+          if (!RZ.isHidden(h.k)) return;
+          delete state.hidden[h.k];
+          var row = mkRow(h.k, h.t);
+          addDel(row);
+          paintRow(row, marks()[h.k]);
+          var after = null;
+          for (var j = idx + 1; j < list.length; j++) {
+            var el2 = block.querySelector('.row[data-h="' + list[j].k + '"]');
+            if (el2) { after = el2; break; }
+          }
+          if (after) { after.parentNode.insertBefore(row, after); }
+          else {
+            var uls = block.querySelectorAll('.sec:not(.sec-own) > .rows');
+            var lastUl = uls[uls.length - 1];
+            if (lastUl) lastUl.appendChild(row); else ul.appendChild(row);
+          }
+        });
+        save();
+        refreshRestore();
+        paint(block);
+      });
+
+      block.addEventListener('click', function (ev) {
+        var del = ev.target.closest('.rowdel');
+        if (!del) return;
+        var row = del.closest('.row');
+        if (!row) return;
+        var k = row.getAttribute('data-h');
+        var lbl = row.querySelector('.lbl');
+        var name = lbl ? lbl.textContent : '';
+        if (!window.confirm('تحذفي «' + name + '»؟')) return;
+        var arr = RZ.customOf(a), idx = -1;
+        arr.forEach(function (it, i) { if (it.k === k) idx = i; });
+        if (idx > -1) arr.splice(idx, 1); else state.hidden[k] = 1;
+        save();
+        row.remove();
+        refreshRestore();
+        paint(block);
+      });
+    });
+
     /* fold */
     var folds = {};
     try { folds = JSON.parse(localStorage.getItem(FOLD) || '{}'); } catch (e) { folds = {}; }
@@ -184,7 +338,10 @@
     pcards.forEach(function (card) {
       var ai = +card.getAttribute('data-a');
       var keys = [];
-      data[ai].sections.forEach(function (s) { s.habits.forEach(function (h) { keys.push(h.k); }); });
+      data[ai].sections.forEach(function (s) {
+        s.habits.forEach(function (h) { if (!RZ.isHidden(h.k)) keys.push(h.k); });
+      });
+      RZ.customOf(ai).forEach(function (h) { keys.push(h.k); });
       var m = marks(), done = 0, exc = 0;
       keys.forEach(function (k) { if (m[k] === 'd') done++; else if (m[k] === 'e') exc++; });
       var count = Math.max(keys.length - exc, 0);
