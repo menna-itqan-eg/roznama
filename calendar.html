@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF5EA">
+<meta name="robots" content="noindex, nofollow">
+<meta name="application-name" content="روزنامة">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="روزنامة">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<title>روزنامة · التقويم</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23FAF5EA%27/%3E%3Cpath d=%27M8 12h16M8 16h16M8 20h10%27 stroke=%27%23B08D4F%27 stroke-width=%272.4%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="verse">إِنَّ مَعِيَ رَبِّي سَيَهْدِينِ</p>
+<header class="head">
+  <h1>التقويم</h1>
+  <p class="sub">دوسة على أي يوم تفتحيه في «النهاردة»</p>
+  <p class="date" id="date"></p>
+</header>
+<main id="cal">
+<section class="card">
+  <div class="calpage-head">
+    <button class="dnav" id="cPrev" type="button" aria-label="الشهر السابق">›</button>
+    <span class="calpage-title" id="cTitle">—</span>
+    <button class="dnav" id="cNext" type="button" aria-label="الشهر التالي">‹</button>
+  </div>
+  <div class="calpage-dow">
+    <span>س</span><span>ح</span><span>ن</span><span>ث</span><span>ر</span><span>خ</span><span>ج</span>
+  </div>
+  <div class="calpage-grid" id="cGrid"></div>
+  <p class="avg" id="cSum"></p>
+  <div class="calpage-key">
+    <span><i class="k-dot"></i> فيه تسجيل</span>
+    <span><i class="k-today"></i> النهاردة</span>
+  </div>
+</section>
+<section class="card">
+  <h2 class="card-h">آخر ٧ أيام</h2>
+  <div class="week" id="cWeek"></div>
+  <p class="avg" id="cWeekAvg">—</p>
+</section>
+</main>
+<nav class="tabs" aria-label="التنقل">
+  <a class="tab" href="index.html">النهاردة</a>
+  <a class="tab is-on" href="calendar.html" aria-current="page">التقويم</a>
+  <a class="tab" href="progress.html">التقدم</a>
+  <a class="tab" href="english.html">إنجليزي</a>
+  <a class="tab" href="khatma.html">الختمة</a>
+  <a class="tab" href="money.html">الفلوس</a>
+  <a class="tab" href="more.html">المزيد</a>
+</nav>
+<script src="core.js"></script>
+<script src="data.js"></script>
+<script src="pages.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>
