@@ -323,7 +323,9 @@
       document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !calpop.hidden) closeCal(); });
     }
 
-    setView(todayKey);
+    var fromHash = (location.hash || '').replace('#', '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(fromHash) && fromHash <= todayKey) setView(fromHash);
+    else setView(todayKey);
   }
 
   /* ---------- progress page ---------- */
