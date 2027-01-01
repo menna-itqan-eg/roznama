@@ -103,6 +103,19 @@
   function isHidden(k) { return !!state.hidden[k]; }
   function newKey() { return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
 
+  /* ---------- تاب التقويم في التاب بار في كل الصفحات ---------- */
+  (function () {
+    var nav = document.querySelector('.tabs');
+    if (!nav || nav.querySelector('a[href="calendar.html"]')) return;
+    var a = document.createElement('a');
+    a.className = 'tab';
+    a.href = 'calendar.html';
+    a.textContent = 'التقويم';
+    var first = nav.querySelector('a[href="index.html"]');
+    if (first && first.parentNode) first.parentNode.insertBefore(a, first.nextSibling);
+    else nav.appendChild(a);
+  })();
+
   window.RZ = {
     ar: ar, unAr: unAr, pad: pad, iso: iso, dateText: dateText, hijri: hijri,
     state: state, save: save, marks: marks, today: today, todayKey: todayKey, setView: setView, getView: getView,
