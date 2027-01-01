@@ -221,3 +221,17 @@ body.lb-open{overflow:hidden}
 .cal-day.is-sel{background:var(--gold);color:#FFFDF7}
 .cal-dot{display:block;width:4px;height:4px;border-radius:50%;background:var(--gold);margin:1px auto -1px}
 .cal-day.is-sel .cal-dot{background:#FFFDF7}
+
+/* ===== بنودها: حذف بند / إضافة بند ===== */
+.rowdel{flex:0 0 auto;width:24px;height:24px;display:grid;place-items:center;padding:0;
+  border-radius:50%;color:#D9C7A2;font-size:11.5px;line-height:1;margin-inline-start:-5px}
+.rowdel:active{background:var(--gold-bg);color:var(--gold-d)}
+.sec-own{padding-top:0}
+.sec-own .rows .row:first-child{border-top:1px solid var(--hair)}
+.own-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 0 9px}
+.additem{border:1px solid #E2D3AF;border-radius:999px;padding:5px 13px;font:inherit;font-size:12px;
+  color:#B39B6C;background:rgba(255,255,255,.4);line-height:1.5}
+.additem:active{background:var(--gold-bg);color:var(--gold-d)}
+.restore{font:inherit;font-size:11px;color:#B39B6C;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+.restore[hidden]{display:none}
+.own-form{margin:2px 0 8px}
