@@ -16,88 +16,286 @@
   var moneyEl = $('#money');
   if (moneyEl) {
     var CATS = ['أكل وشرب', 'مواصلات', 'دراسة وكتب', 'خروجات', 'عناية شخصية', 'صدقة', 'أخرى'];
+    var YEAR = 2027;
+    state.money = state.money || {};
+    state.exp = state.exp || [];
+    if (typeof state.money.open !== 'number') state.money.open = 0;
+    function amt(n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+    function pct(n) { return Math.round(n) + '%'; }
+    function esc2(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
     function mm(m) {
-      state.money[m] = state.money[m] || { i: 0, e: 0, c: {} };
-      state.money[m].c = state.money[m].c || {};
+      state.money[m] = state.money[m] || { i: 0 };
       return state.money[m];
     }
-    var selMonth = MONTHS[new Date().getMonth()];
-    var led = $('#ledger');
-    var html = '<table><thead><tr><th>الشهر</th><th>الدخل</th><th>المصروف</th><th>الفاضل</th><th>التوفير</th></tr></thead><tbody>';
-    MONTHS.forEach(function (m) {
-      var s = mm(m);
-      html += '<tr data-m="' + m + '"><td class="m">' + m + '</td>' +
-        '<td><input type="text" inputmode="numeric" class="numin" data-f="i" value="' + (s.i ? ar(Math.round(s.i)) : '') + '" aria-label="دخل ' + m + '"></td>' +
-        '<td><input type="text" inputmode="numeric" class="numin" data-f="e" value="' + (s.e ? ar(Math.round(s.e)) : '') + '" aria-label="مصروف ' + m + '"></td>' +
-        '<td class="fa">٠</td><td class="sv">—</td></tr>';
-    });
-    html += '<tr class="total"><td class="m">المجموع</td><td id="tIn">٠</td><td id="tOut">٠</td><td id="tFa">٠</td><td id="tSv">—</td></tr></tbody></table>';
-    led.innerHTML = html;
 
-    function calcMoney() {
-      var tIn = 0, tOut = 0;
-      MONTHS.forEach(function (m) {
-        var s = mm(m), inc = num(s.i), exp = num(s.e), fa = inc - exp;
-        tIn += inc; tOut += exp;
-        var tr = led.querySelector('tr[data-m="' + m + '"]');
-        if (!tr) return;
-        tr.querySelector('.fa').textContent = money(fa);
-        tr.querySelector('.sv').textContent = inc ? pctTxt(fa / inc * 100) : '—';
+    /* أول مرة: أي أرقام قديمة تتحول بنود مصروف، وأول السنة رصيد مرحّل ومصروف صدقة */
+    if (!state.moneySeed) {
+      MONTHS.forEach(function (m, mi) {
+        var s = state.money[m]; if (!s) return;
+        var cats = 0;
+        if (s.c) Object.keys(s.c).forEach(function (cat) {
+          var v = num(s.c[cat]); if (!v) return;
+          cats += v;
+          state.exp.push({ id: uid(), d: RZ.iso(new Date(YEAR, mi, 1)), a: v, c: cat, n: 'مسجل قبل' });
+        });
+        var tot = num(s.e);
+        if (tot > cats) state.exp.push({ id: uid(), d: RZ.iso(new Date(YEAR, mi, 1)), a: tot - cats, c: 'أخرى', n: 'مسجل قبل' });
+        else if (!cats && tot) state.exp.push({ id: uid(), d: RZ.iso(new Date(YEAR, mi, 1)), a: tot, c: 'أخرى', n: 'مسجل قبل' });
+        s.c = {}; s.e = 0;
       });
-      $('#sumIn').textContent = money(tIn);
-      $('#sumOut').textContent = money(tOut);
-      $('#sumSave').textContent = tIn ? pctTxt((tIn - tOut) / tIn * 100) : '—';
-      $('#tIn').textContent = money(tIn);
-      $('#tOut').textContent = money(tOut);
-      $('#tFa').textContent = money(tIn - tOut);
-      $('#tSv').textContent = tIn ? pctTxt((tIn - tOut) / tIn * 100) : '—';
+      if (!state.exp.length) {
+        state.money.open = 1500;
+        state.exp.push({ id: uid(), d: '2027-01-01', a: 105, c: 'صدقة', n: '' });
+      }
+      state.moneySeed = 1;
+      save();
     }
 
-    led.addEventListener('input', function (ev) {
-      var inp = ev.target.closest('input[data-f]');
-      if (!inp) return;
-      var tr = inp.closest('tr'), m = tr.getAttribute('data-m');
-      var s = mm(m);
-      s[inp.getAttribute('data-f')] = num(inp.value);
-      save(); calcMoney();
-    });
+    var sel = MONTHS[new Date().getMonth()];
+    var selCat = 'أخرى';
+    var expDay = RZ.iso(new Date());
 
-    var chips = $('#mchips'), catsEl = $('#cats');
+    function miOf(m) { return MONTHS.indexOf(m); }
+    function expOf(mi) {
+      return state.exp.filter(function (e) {
+        var p = String(e.d).split('-');
+        return (+p[1] - 1) === mi;
+      });
+    }
+    function sumOf(list) { var t = 0; list.forEach(function (e) { t += num(e.a); }); return t; }
+    function dayTxt(k) {
+      var p = k.split('-');
+      var d = new Date(+p[0], +p[1] - 1, +p[2]);
+      var h = RZ.hijri(d);
+      return RZ.WSHORT[d.getDay()] + ' ' + ar(d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' · ' + ar(h.d) + ' ' + RZ.HMONTHS[h.m - 1];
+    }
+
+    /* ---- summary + ledger ---- */
+    var led = $('#ledger');
+    var chips = $('#mchips'), catsEl = $('#expCats');
+    var expListEl = $('#expList'), expTotEl = $('#expTotals');
+
     MONTHS.forEach(function (m) {
       var b = ce('button', 'chip', m);
       b.type = 'button'; b.setAttribute('data-m', m);
       chips.appendChild(b);
     });
-    function catSum() {
-      var s = mm(selMonth), t = 0;
-      CATS.forEach(function (c) { t += num(s.c[c]); });
-      return t;
-    }
-    function paintCats() {
-      $$('.chip', chips).forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-m') === selMonth); });
-      var s = mm(selMonth), out = '';
+
+    function paintChips() {
+      $$('.chip', chips).forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-m') === sel); });
+      var out = '';
       CATS.forEach(function (c) {
-        out += '<div class="catrow"><span class="cl">' + c + '</span>' +
-          '<input type="text" inputmode="numeric" class="numin" data-cat="' + c + '" value="' + (s.c[c] ? ar(Math.round(s.c[c])) : '') + '" aria-label="' + c + '"></div>';
+        out += '<button type="button" class="chip' + (c === selCat ? ' is-on' : '') + '" data-cat="' + c + '">' + c + '</button>';
       });
-      out += '<div class="catrow total"><span class="cl">مجموع ' + selMonth + '</span><span class="cv">' + money(catSum()) + '</span></div>';
       catsEl.innerHTML = out;
     }
+
+    function paintExp() {
+      var list = expOf(miOf(sel)).slice().sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+      var groups = {}, order = [];
+      list.forEach(function (e) { if (!groups[e.d]) { groups[e.d] = []; order.push(e.d); } groups[e.d].push(e); });
+      var out = '';
+      order.forEach(function (d) {
+        var items = groups[d];
+        out += '<div class="expday"><div class="exphead"><span class="ed">' + dayTxt(d) + '</span><span class="es">' + amt(sumOf(items)) + '</span></div>';
+        items.forEach(function (e) {
+          out += '<div class="exprow" data-id="' + esc2(e.id) + '">' +
+            '<span class="ec">' + esc2(e.c) + '</span>' +
+            '<span class="en">' + esc2(e.n || '') + '</span>' +
+            '<span class="ea">' + amt(num(e.a)) + '</span>' +
+            '<button class="del" type="button" aria-label="حذف">✕</button></div>';
+        });
+        out += '</div>';
+      });
+      if (!order.length) out = '<p class="empty">لسه مفيش مصاريف في ' + sel + '</p>';
+      expListEl.innerHTML = out;
+
+      var tot = {};
+      list.forEach(function (e) { tot[e.c] = (tot[e.c] || 0) + num(e.a); });
+      var t = '';
+      CATS.forEach(function (c) {
+        if (!tot[c]) return;
+        t += '<div class="catrow"><span class="cl">' + c + '</span><span class="cv">' + amt(tot[c]) + '</span></div>';
+      });
+      t += '<div class="catrow total"><span class="cl">مجموع ' + sel + '</span><span class="cv">' + amt(sumOf(list)) + '</span></div>';
+      expTotEl.innerHTML = t;
+    }
+
+    function paintLedger() {
+      var html = '<table><thead><tr><th>الشهر</th><th>الدخل</th><th>المصروف</th><th>الفاضل</th><th>التوفير</th></tr></thead><tbody>';
+      html += '<tr class="opening"><td class="m">رصيد مرحّل</td>' +
+        '<td><input type="text" inputmode="numeric" class="numin" id="openIn" value="' + (state.money.open ? Math.round(state.money.open) : '') + '" aria-label="رصيد مرحّل" dir="ltr"></td>' +
+        '<td class="out">—</td><td class="fa">—</td><td class="sv">—</td></tr>';
+      MONTHS.forEach(function (m) {
+        var s = mm(m);
+        html += '<tr data-m="' + m + '"><td class="m">' + m + '</td>' +
+          '<td><input type="text" inputmode="numeric" class="numin" data-f="i" value="' + (s.i ? Math.round(s.i) : '') + '" aria-label="دخل ' + m + '" dir="ltr"></td>' +
+          '<td class="out">٠</td><td class="fa">٠</td><td class="sv">—</td></tr>';
+      });
+      html += '<tr class="total"><td class="m">المجموع</td><td id="tIn">٠</td><td id="tOut">٠</td><td id="tFa">٠</td><td id="tSv">—</td></tr></tbody></table>';
+      led.innerHTML = html;
+    }
+
+    function calc() {
+      var tIn = state.money.open || 0, tOut = 0;
+      MONTHS.forEach(function (m, mi) {
+        var s = mm(m), inc = num(s.i), out = sumOf(expOf(mi));
+        var incAll = inc + (mi === 0 ? (state.money.open || 0) : 0);
+        var fa = incAll - out;
+        tIn += inc; tOut += out;
+        var tr = led.querySelector('tr[data-m="' + m + '"]');
+        if (!tr) return;
+        tr.querySelector('.out').textContent = amt(out);
+        tr.querySelector('.fa').textContent = amt(fa);
+        tr.querySelector('.sv').textContent = incAll ? pct(fa / incAll * 100) : '—';
+      });
+      var left = tIn - tOut;
+      $('#sumIn').textContent = amt(tIn);
+      $('#sumOut').textContent = amt(tOut);
+      $('#sumLeft').textContent = amt(left);
+      $('#sumSave').textContent = tIn ? pct(left / tIn * 100) : '—';
+      $('#tIn').textContent = amt(tIn);
+      $('#tOut').textContent = amt(tOut);
+      $('#tFa').textContent = amt(left);
+      $('#tSv').textContent = tIn ? pct(left / tIn * 100) : '—';
+    }
+
+    function paintAll() { paintChips(); paintExp(); calc(); }
+
+    /* ---- add an expense ---- */
+    var amtEl = $('#expAmt'), dayEl = $('#expDay'), dayTxtEl = $('#expDayTxt');
+    dayEl.value = expDay;
+    dayTxtEl.textContent = dayTxt(expDay);
+    dayEl.addEventListener('change', function () {
+      expDay = dayEl.value || RZ.iso(new Date());
+      dayTxtEl.textContent = dayTxt(expDay);
+    });
+    $('#expAdd').addEventListener('click', function () {
+      var a = num(amtEl.value);
+      if (!a) { amtEl.focus(); return; }
+      var d = dayEl.value || RZ.iso(new Date());
+      state.exp.push({ id: uid(), d: d, a: a, c: selCat, n: '' });
+      save();
+      amtEl.value = '';
+      sel = MONTHS[+d.split('-')[1] - 1];
+      paintAll();
+    });
+    amtEl.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); $('#expAdd').click(); } });
+
     chips.addEventListener('click', function (ev) {
       var b = ev.target.closest('.chip');
       if (!b) return;
-      selMonth = b.getAttribute('data-m');
-      paintCats();
+      sel = b.getAttribute('data-m');
+      paintAll();
     });
-    catsEl.addEventListener('input', function (ev) {
-      var inp = ev.target.closest('input[data-cat]');
+    catsEl.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.chip');
+      if (!b) return;
+      selCat = b.getAttribute('data-cat');
+      paintChips();
+    });
+    expListEl.addEventListener('click', function (ev) {
+      var del = ev.target.closest('.del');
+      if (!del) return;
+      var row = del.closest('.exprow');
+      var id = row.getAttribute('data-id');
+      var i = -1;
+      state.exp.forEach(function (e, k) { if (String(e.id) === id) i = k; });
+      if (i < 0) return;
+      if (!window.confirm('تحذفي المصروف ده؟')) return;
+      state.exp.splice(i, 1); save(); paintAll();
+    });
+    led.addEventListener('input', function (ev) {
+      var inp = ev.target.closest('input');
       if (!inp) return;
-      mm(selMonth).c[inp.getAttribute('data-cat')] = num(inp.value);
-      save();
-      var tot = catsEl.querySelector('.catrow.total .cv');
-      if (tot) tot.textContent = money(catSum());
+      if (inp.id === 'openIn') { state.money.open = num(inp.value); save(); calc(); return; }
+      var tr = inp.closest('tr'), m = tr.getAttribute('data-m');
+      if (!m) return;
+      mm(m).i = num(inp.value);
+      save(); calc();
     });
-    paintCats(); calcMoney();
+
+    paintLedger(); paintAll();
+  }
+
+  /* ================================================================ calendar */
+  var calEl = $('#cal');
+  if (calEl) {
+    var data = window.ROZNAMA.aspects;
+    function allKeys() {
+      var keys = [];
+      data.forEach(function (a, ai) {
+        a.sections.forEach(function (s) { s.habits.forEach(function (h) { if (!RZ.isHidden(h.k)) keys.push(h.k); }); });
+        RZ.customOf(ai).forEach(function (h) { keys.push(h.k); });
+      });
+      return keys;
+    }
+    var KEYS = allKeys();
+    function dayPct(mk) {
+      if (!KEYS.length) return 0;
+      var done = 0, exc = 0;
+      KEYS.forEach(function (k) { if (mk[k] === 'd') done++; else if (mk[k] === 'e') exc++; });
+      var c = Math.max(KEYS.length - exc, 0);
+      return c ? Math.round(done / c * 100) : 0;
+    }
+
+    var base = new Date();
+    base.setDate(1);
+    var todayK = RZ.iso(new Date());
+
+    function paintCal() {
+      var y = base.getFullYear(), m = base.getMonth();
+      var first = new Date(y, m, 1);
+      var startDow = (first.getDay() + 1) % 7;
+      var dim = new Date(y, m + 1, 0).getDate();
+      var out = '', scored = 0, sum = 0;
+      for (var i = 0; i < startDow; i++) out += '<span class="cblank"></span>';
+      for (var d = 1; d <= dim; d++) {
+        var dt = new Date(y, m, d), k = RZ.iso(dt);
+        var h = RZ.hijri(dt);
+        var mk = RZ.state.days[k] || {};
+        var p = dayPct(mk);
+        var has = Object.keys(mk).length > 0;
+        if (has) { scored++; sum += p; }
+        var cls = 'cday' + (k === todayK ? ' is-today' : '') + (k > todayK ? ' is-future' : '');
+        out += '<button type="button" class="' + cls + '" data-day="' + k + '"' + (k > todayK ? ' disabled' : '') + '>' +
+          '<span class="n">' + ar(d) + '</span>' +
+          '<span class="h">' + ar(h.d) + '</span>' +
+          '<i class="b"><b style="width:' + (has ? Math.max(p, 4) : 0) + '%"></i></b>' +
+          (has ? '<i class="dot"></i>' : '') +
+          '</button>';
+      }
+      $('#cGrid').innerHTML = out;
+      $('#cTitle').textContent = MONTHS[m] + ' ' + ar(y);
+      $('#cSum').textContent = scored
+        ? ar(scored) + ' يوم فيه تسجيل · متوسط ' + ar(Math.round(sum / scored)) + '٪'
+        : 'لسه مفيش أيام مسجلة في الشهر ده';
+    }
+
+    function paintWeek() {
+      var box = $('#cWeek'), out = '', n = 0, sum = 0;
+      for (var i = 6; i >= 0; i--) {
+        var dt = new Date(); dt.setDate(dt.getDate() - i);
+        var k = RZ.iso(dt), mk = RZ.state.days[k] || {};
+        var p = dayPct(mk), has = Object.keys(mk).length > 0;
+        if (has) { n++; sum += p; }
+        out += '<div class="day' + (i === 0 ? ' is-today' : '') + '">' +
+          '<div class="col"><i style="height:' + (has ? Math.max(p, 4) : 0) + '%"></i></div>' +
+          '<span class="wd">' + RZ.WSHORT[dt.getDay()] + '</span></div>';
+      }
+      box.innerHTML = out;
+      $('#cWeekAvg').textContent = n ? 'متوسط آخر ٧ أيام · ' + ar(Math.round(sum / n)) + '٪' : 'لسه مفيش أيام مسجلة';
+    }
+
+    $('#cPrev').addEventListener('click', function () { base = new Date(base.getFullYear(), base.getMonth() - 1, 1); paintCal(); });
+    $('#cNext').addEventListener('click', function () { base = new Date(base.getFullYear(), base.getMonth() + 1, 1); paintCal(); });
+    $('#cGrid').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-day]');
+      if (!b) return;
+      location.href = 'index.html#' + b.getAttribute('data-day');
+    });
+    paintCal(); paintWeek();
   }
 
   /* ================================================================ khatma */
