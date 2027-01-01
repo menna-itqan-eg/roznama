@@ -235,3 +235,52 @@ body.lb-open{overflow:hidden}
 .restore{font:inherit;font-size:11px;color:#B39B6C;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
 .restore[hidden]{display:none}
 .own-form{margin:2px 0 8px}
+
+/* ===== الفلوس: مصاريف يوم بيوم + رصيد مرحّل ===== */
+.sum.four{grid-template-columns:repeat(2,1fr)}
+.addrow{display:flex;gap:8px;align-items:center;margin:6px 0 8px}
+.addrow input[type=text]{flex:1;min-width:0;border:1px solid var(--line);border-radius:11px;padding:10px 12px;
+  font:inherit;font-size:15px;background:#fff;color:#2A2419;text-align:center;direction:ltr;unicode-bidi:isolate;
+  -webkit-appearance:none;appearance:none}
+.chips.cats{padding:0 0 6px}
+.chips.cats .chip{font-size:12px;padding:5px 11px}
+.expday{border-top:1px solid var(--hair);padding:9px 0 2px}
+.expday:first-child{border-top:0;padding-top:4px}
+.exphead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 0 4px}
+.exphead .ed{font-size:12.5px;font-weight:600;color:#8A6B2E}
+.exphead .es{font-size:13.5px;font-weight:600;color:var(--gold-d);direction:ltr;unicode-bidi:isolate}
+.exprow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #F7F0E0}
+.exprow .ec{font-size:13.5px;color:#3A342A;white-space:nowrap}
+.exprow .en{flex:1;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exprow .ea{font-size:14px;font-weight:600;color:#2A2419;direction:ltr;unicode-bidi:isolate}
+.exprow .del{color:#C9B394;font-size:13px;padding:4px 2px}
+.catrow .cv{font-size:14px;font-weight:600;color:#2A2419;direction:ltr;unicode-bidi:isolate}
+.ledger tr.opening td{background:#FBF6EC}
+.ledger tr.opening .m{color:var(--gold-d)}
+
+/* ===== تاب التقويم ===== */
+.calpage-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0 8px}
+.calpage-title{font-size:15px;font-weight:600;color:var(--gold-d)}
+.calpage-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
+.calpage-dow span{font-size:10px;color:var(--muted);text-align:center;padding:2px 0}
+.calpage-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cblank{aspect-ratio:1}
+.cday{position:relative;aspect-ratio:1;border:1px solid var(--line);background:#fff;border-radius:11px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;font:inherit}
+.cday .n{font-size:13px;font-weight:600;color:#2A2419;line-height:1}
+.cday .h{font-size:8.5px;color:#B3A688;line-height:1}
+.cday .b{position:absolute;inset-inline:5px;bottom:5px;height:3px;border-radius:99px;background:#F1E8D4;overflow:hidden}
+.cday .b b{display:block;height:100%;background:linear-gradient(270deg,var(--gold-l),var(--gold));border-radius:99px}
+.cday .dot{position:absolute;top:5px;inset-inline-end:5px;width:4px;height:4px;border-radius:50%;background:var(--gold)}
+.cday.is-today{border-color:var(--gold-l);background:var(--gold-bg)}
+.cday.is-today .n{color:var(--gold-d)}
+.cday.is-future{opacity:.45}
+.cday:active{background:var(--gold-bg)}
+.calpage-key{display:flex;gap:14px;justify-content:center;padding:10px 0 4px;font-size:10.5px;color:var(--muted)}
+.calpage-key i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-inline-end:4px;vertical-align:1px}
+.calpage-key .k-dot{background:var(--gold)}
+.calpage-key .k-today{background:var(--gold-bg);border:1px solid var(--gold-l)}
+
+/* سبع تابات على الموبايل */
+.tabs .tab{font-size:12px;padding:13px 0 12px;letter-spacing:-.2px}
+.chips.cats{flex-wrap:wrap;overflow:visible}
